@@ -1,0 +1,25 @@
+# Development Dockerfile for Next.js app
+# Uses Node LTS image and runs `npm run dev` with HOST=0.0.0.0 so it is reachable from host
+FROM node:18-bullseye
+
+# Set working directory
+WORKDIR /app
+
+# Development environment
+ENV NODE_ENV=development
+ENV PORT=3000
+ENV HOST=0.0.0.0
+
+# Install dependencies (only package files first to leverage caching)
+COPY package.json package-lock.json* ./
+# Use npm ci when package-lock.json exists for reproducible installs; fallback to npm install
+RUN if [ -f package-lock.json ]; then npm ci --no-audit --prefer-offline; else npm install --no-audit --prefer-offline; fi
+
+# Copy rest of the app
+COPY . .
+
+# Expose dev port
+EXPOSE 3000
+
+# Default command for development
+CMD ["npm", "run", "dev"]
